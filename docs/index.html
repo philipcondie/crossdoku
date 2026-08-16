@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crossdoku — a daily puzzle leaderboard</title>
+<meta name="description" content="Crossdoku is a full-stack app for scoring a daily NYT Crossword & Sudoku competition among friends, with T-score normalized rankings and monthly standings.">
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --ink: #1a2233;
+    --ink-soft: #55607a;
+    --ink-faint: #8a93a8;
+    --accent: #2f6fed;
+    --accent-soft: #e6eefd;
+    --border: #e3e6ec;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(18, 27, 51, .05), 0 8px 24px rgba(18, 27, 51, .07);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 72px 0 56px; text-align: center; }
+  .logo-mark {
+    width: 64px; height: 64px; margin: 0 auto 20px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #3b82f6, #93c5fd);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 34px; font-weight: 800;
+    box-shadow: 0 8px 20px rgba(59, 130, 246, .35);
+  }
+  .hero h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); letter-spacing: -.02em; }
+  .tagline {
+    font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+    color: var(--ink-soft);
+    max-width: 620px; margin: 12px auto 0;
+  }
+  .badges { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .badge {
+    font-size: .8rem; font-weight: 600; color: var(--ink-soft);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 999px; padding: 5px 13px;
+  }
+  .cta-row { margin-top: 28px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-weight: 600; font-size: .95rem; text-decoration: none;
+    border-radius: 10px; padding: 11px 20px; transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(47, 111, 237, .35); }
+  .btn-ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+  .status-note {
+    margin: 40px auto 0; max-width: 640px;
+    background: var(--accent-soft); border: 1px solid #cfdefb;
+    border-radius: var(--radius); padding: 14px 20px;
+    font-size: .92rem; color: #2b4a8f;
+  }
+
+  /* ---------- sections ---------- */
+  section { padding: 56px 0; }
+  .section-title { font-size: 1.7rem; letter-spacing: -.01em; text-align: center; }
+  .section-sub { color: var(--ink-soft); text-align: center; max-width: 560px; margin: 8px auto 40px; }
+
+  /* ---------- phone gallery ---------- */
+  .phones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 32px 24px;
+    justify-items: center;
+  }
+  .phone-card { text-align: center; max-width: 250px; }
+  .phone {
+    border-radius: 34px;
+    border: 10px solid #1c2233;
+    background: #1c2233;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .phone img { display: block; width: 100%; height: auto; border-radius: 24px; }
+  .phone-card h3 { margin-top: 16px; font-size: 1rem; }
+  .phone-card p { font-size: .85rem; color: var(--ink-soft); margin-top: 4px; }
+
+  /* ---------- features ---------- */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .feature {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow);
+  }
+  .feature .icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--accent-soft); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 14px;
+  }
+  .feature h3 { font-size: 1.02rem; margin-bottom: 6px; }
+  .feature p { font-size: .9rem; color: var(--ink-soft); }
+
+  /* ---------- scoring ---------- */
+  .scoring {
+    display: grid; grid-template-columns: 1fr 260px;
+    gap: 48px; align-items: center;
+  }
+  .scoring .phone { max-width: 250px; margin: 0 auto; }
+  .scoring h2 { font-size: 1.7rem; letter-spacing: -.01em; }
+  .scoring .lede { color: var(--ink-soft); margin: 10px 0 20px; }
+  .scoring ol { list-style: none; counter-reset: step; }
+  .scoring li {
+    counter-increment: step;
+    position: relative; padding-left: 44px; margin-bottom: 16px;
+    font-size: .93rem; color: var(--ink-soft);
+  }
+  .scoring li strong { color: var(--ink); display: block; font-size: .97rem; }
+  .scoring li::before {
+    content: counter(step);
+    position: absolute; left: 0; top: 2px;
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent);
+    font-weight: 700; font-size: .85rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  @media (max-width: 720px) {
+    .scoring { grid-template-columns: 1fr; }
+    .scoring .phone { order: 2; }
+  }
+
+  /* ---------- stack ---------- */
+  .stack {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  .stack-col {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow);
+  }
+  .stack-col h3 {
+    font-size: .78rem; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--ink-faint); margin-bottom: 14px;
+  }
+  .stack-col ul { list-style: none; }
+  .stack-col li {
+    font-size: .92rem; padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .stack-col li:last-child { border-bottom: none; }
+  .stack-col li span { color: var(--ink-faint); font-size: .82rem; display: block; }
+
+  /* ---------- footer ---------- */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 36px 0 48px; text-align: center;
+    color: var(--ink-faint); font-size: .88rem;
+  }
+  footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="hero wrap">
+  <div class="logo-mark">C</div>
+  <h1>Crossdoku</h1>
+  <p class="tagline">A full-stack leaderboard for a daily NYT Crossword &amp; Sudoku competition among friends — with statistically fair rankings across both puzzles.</p>
+  <div class="badges">
+    <span class="badge">React 19</span>
+    <span class="badge">TypeScript</span>
+    <span class="badge">Vite</span>
+    <span class="badge">Tailwind CSS</span>
+    <span class="badge">FastAPI</span>
+    <span class="badge">SQLAlchemy</span>
+    <span class="badge">PostgreSQL</span>
+    <span class="badge">Alembic</span>
+    <span class="badge">Docker</span>
+  </div>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="https://github.com/philipcondie/crossdoku">View source on GitHub</a>
+    <a class="btn btn-ghost" href="#screens">See it in action ↓</a>
+  </div>
+  <p class="status-note">Crossdoku ran daily for a group of eight players. The competition has since wrapped up, so the app is retired — this page is a tour of what was built.</p>
+</header>
+
+<section id="screens" class="wrap">
+  <h2 class="section-title">The app</h2>
+  <p class="section-sub">A mobile-first flow: log in, submit your solve times, and check the day's leaderboard — all real screenshots from the running app.</p>
+  <div class="phones">
+    <div class="phone-card">
+      <div class="phone"><img src="assets/login.png" alt="Login screen with password entry" loading="lazy"></div>
+      <h3>Password gate</h3>
+      <p>Simple shared-password access, then pick your player.</p>
+    </div>
+    <div class="phone-card">
+      <div class="phone"><img src="assets/score-entry.png" alt="Score submission form with date, game, and score fields" loading="lazy"></div>
+      <h3>Submit scores</h3>
+      <p>Log solve times per puzzle, with edits allowed until the day locks.</p>
+    </div>
+    <div class="phone-card">
+      <div class="phone"><img src="assets/daily.png" alt="Daily leaderboard showing crossword and sudoku rankings" loading="lazy"></div>
+      <h3>Daily leaderboard</h3>
+      <p>Per-game rankings plus a combined T-score standing for the day.</p>
+    </div>
+    <div class="phone-card">
+      <div class="phone"><img src="assets/monthly.png" alt="Monthly points table with participation, individual, and combined wins" loading="lazy"></div>
+      <h3>Monthly standings</h3>
+      <p>Points across participation, individual wins, and combined wins.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2 class="section-title">Features</h2>
+  <p class="section-sub">Small app, real product concerns.</p>
+  <div class="features">
+    <div class="feature">
+      <div class="icon">Σ</div>
+      <h3>T-score normalized rankings</h3>
+      <p>Crossword seconds and Sudoku seconds live on different scales. Each day's scores are converted to T-scores so a combined ranking compares performance fairly across both puzzles.</p>
+    </div>
+    <div class="feature">
+      <div class="icon">🏆</div>
+      <h3>Monthly points system</h3>
+      <p>Points are awarded for participation, best score per game, and best combined day — aggregated into a monthly championship table.</p>
+    </div>
+    <div class="feature">
+      <div class="icon">🕙</div>
+      <h3>Timezone-aware puzzle days</h3>
+      <p>NYT puzzles release early — 10 PM Eastern the night before, 6 PM for Sunday. Submission windows follow the real release schedule, not the calendar date.</p>
+    </div>
+    <div class="feature">
+      <div class="icon">📱</div>
+      <h3>Mobile-first UI</h3>
+      <p>Built for phones since scores get submitted right after solving — swipe navigation, card layout, and toast feedback.</p>
+    </div>
+    <div class="feature">
+      <div class="icon">🗄️</div>
+      <h3>Versioned schema &amp; backfills</h3>
+      <p>Alembic migrations applied automatically on deploy, plus an idempotent backfill script for loading historical score data into production.</p>
+    </div>
+    <div class="feature">
+      <div class="icon">🐳</div>
+      <h3>Dockerized environments</h3>
+      <p>Docker Compose for local dev with auto-seeded data; SQLite in development, PostgreSQL in production behind the same SQLAlchemy models.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="scoring">
+    <div>
+      <h2>How the scoring works</h2>
+      <p class="lede">The interesting problem: how do you rank one player's crossword time against another's sudoku time? Raw seconds aren't comparable — so Crossdoku borrows T-scores from statistics.</p>
+      <ol>
+        <li><strong>Collect the day's raw times</strong> Every player submits solve times for each puzzle they completed.</li>
+        <li><strong>Normalize per game</strong> Each game's times are converted to T-scores (mean 50, SD 10), so "how far above or below average" becomes the unit — not seconds.</li>
+        <li><strong>Combine and rank</strong> T-scores sum across games into a single combined standing; the best combined day earns points toward the monthly title.</li>
+      </ol>
+    </div>
+    <div class="phone"><img src="assets/daily-combined.png" alt="Combined T-score leaderboard" loading="lazy"></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2 class="section-title">Under the hood</h2>
+  <p class="section-sub">A conventional, boring-on-purpose stack — typed end to end.</p>
+  <div class="stack">
+    <div class="stack-col">
+      <h3>Frontend</h3>
+      <ul>
+        <li>React 19 + TypeScript <span>SPA with React Router</span></li>
+        <li>Vite <span>dev server &amp; build</span></li>
+        <li>Tailwind CSS 4 <span>utility-first styling</span></li>
+        <li>Context-based auth <span>password gate + player identity</span></li>
+      </ul>
+    </div>
+    <div class="stack-col">
+      <h3>API</h3>
+      <ul>
+        <li>FastAPI (Python 3.12) <span>typed routes &amp; validation</span></li>
+        <li>Pydantic schemas <span>request/response models</span></li>
+        <li>Service layer <span>scoring &amp; standings logic</span></li>
+        <li>Pytest suite <span>API &amp; stats coverage</span></li>
+      </ul>
+    </div>
+    <div class="stack-col">
+      <h3>Data</h3>
+      <ul>
+        <li>SQLAlchemy ORM <span>players, games, scores</span></li>
+        <li>PostgreSQL 15 <span>production database</span></li>
+        <li>SQLite <span>zero-setup development</span></li>
+        <li>Alembic <span>schema migrations</span></li>
+      </ul>
+    </div>
+    <div class="stack-col">
+      <h3>Infra</h3>
+      <ul>
+        <li>Docker Compose <span>one-command local stack</span></li>
+        <li>Seed pipeline <span>CSV → ORM auto-seeding</span></li>
+        <li>Backfill script <span>idempotent prod data loads</span></li>
+        <li>Env-based config <span>dev/prod parity</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Built by Philip Condie · <a href="https://github.com/philipcondie/crossdoku">github.com/philipcondie/crossdoku</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

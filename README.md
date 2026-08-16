@@ -2,6 +2,8 @@
 
 A collaborative puzzle scoring and leaderboard app for tracking daily Crossword and Sudoku results among a group of players. Calculates individual and combined rankings using T-scores, with monthly points standings.
 
+**[View the demo page](https://philipcondie.github.io/crossdoku/)** — a tour of the app with screenshots, served from [`/docs`](docs/) via GitHub Pages.
+
 ## Features
 
 - Submit and update scores for daily NYT puzzles (Crossword, Sudoku)
